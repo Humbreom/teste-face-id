@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rUG4NfJr+rpLDtl6Gpx7qAK+JE+/JOKE1hx9i0S9X+U='; style-src 'sha256-KU9XyMvbBBnR8vSdJ546jw9aMvr8A4u0PVqLN4Ogb8o='; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Teste Face ID">
+<title>Teste Face ID</title>
+<style>:root{color-scheme:light dark;--f:#f4f5f7;--c:#fff;--t:#15181d;--s:#565d69;--b:#1f5fbf;--bt:#fff;--ok:#17693a;--er:#b3261e;--l:#dcdfe5}
+@media(prefers-color-scheme:dark){:root{--f:#101216;--c:#1a1d23;--t:#eef0f3;--s:#a7aeba;--b:#8ab4f8;--bt:#0d1b33;--ok:#7bd69a;--er:#ff9d94;--l:#2e333c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--f);color:var(--t);font:17px/1.45 -apple-system,system-ui,sans-serif}
+main{max-width:34rem;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px}h2{font-size:19px;margin:0 0 4px}p{margin:0 0 12px;color:var(--s)}
+section{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:16px;margin-top:14px}
+section>:last-child{margin-bottom:0}
+button{display:block;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--b);color:var(--bt);font:600 17px/1.2 inherit;font-family:inherit;padding:12px;margin:0 0 8px}
+button.sec{background:transparent;color:var(--b);border:1.5px solid var(--b)}
+button:disabled{opacity:.45}button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+.res:empty{display:none}.ok{color:var(--ok);font-weight:600}.er{color:var(--er);font-weight:600}
+.faixa{color:var(--t);font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Menlo,monospace;margin:8px 0 12px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Teste do Face ID</h1>
+  <p>Sem servidor e sem dados financeiros. A passkey criada aqui é descartável.</p>
+  <p id="onde" class="faixa"></p>
+
+  <section>
+    <h2>1. Criar</h2>
+    <p>Faça uma vez só, no Safari. Na tela inicial, pule para o passo 2.</p>
+    <button id="criar">Criar passkey de teste</button>
+    <p id="r-criar" class="res" role="status"></p>
+  </section>
+
+  <section>
+    <h2>2. Entrar</h2>
+    <p>O Face ID deve aparecer uma única vez em cada botão.</p>
+    <button id="direto">Entrar direto</button>
+    <p id="r-direto" class="res" role="status"></p>
+    <button id="espera">Entrar com espera de 2 segundos</button>
+    <p id="r-espera" class="res" role="status"></p>
+  </section>
+
+  <section>
+    <h2>3. Repetir pela tela inicial</h2>
+    <p>No Safari, toque em Compartilhar e em Adicionar à Tela de Início. Abra pelo ícone e faça só o passo 2.</p>
+  </section>
+
+  <section>
+    <h2>Resultado</h2>
+    <pre id="resumo">Nenhum teste feito ainda.</pre>
+    <button id="copiar" class="sec">Copiar resultado</button>
+    <p id="r-copiar" class="res" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Depois do teste</h2>
+    <p>No app Senhas do iPhone, procure por “TESTE, pode apagar” e apague essa passkey. Apague também o ícone da tela inicial.</p>
+  </section>
+</main>
+<script>'use strict';
+const RP = 'humbreom.github.io';
+const el = (id) => document.getElementById(id);
+const bytes = (n) => crypto.getRandomValues(new Uint8Array(n));
+const b64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const sha = async (d) => new Uint8Array(await crypto.subtle.digest('SHA-256', d));
+const igual = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+const icone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const modo = icone ? 'tela inicial' : 'navegador';
+const MARCA = new TextEncoder().encode('teste-descartavel-');
+let publica = null; // so na memoria desta pagina
+const linhas = [];
+
+function mostrar(id, ok, texto) { const r = el(id); r.className = 'res ' + (ok ? 'ok' : 'er'); r.textContent = texto; }
+function anotar(texto) {
+  linhas.push(texto);
+  const v = (navigator.userAgent.match(/Version\/([\d.]+)/) || [])[1];
+  el('resumo').textContent = [`Aberto por: ${modo}`, `Safari: ${v || 'não informado'}`, ...linhas].join('\n');
+}
+const motivo = (e) => ({ NotAllowedError: 'cancelado, sem passkey neste aparelho ou bloqueado pelo iPhone', SecurityError: 'endereço não autorizado', InvalidStateError: 'já existe passkey neste aparelho', NotSupportedError: 'não suportado' }[e.name] || e.message);
+
+// A assinatura vem em DER; o navegador confere em formato fixo de 64 bytes.
+function derParaFixo(der) {
+  let i = der[1] & 0x80 ? 2 + (der[1] & 0x7f) : 2; const saida = new Uint8Array(64);
+  for (const fim of [32, 64]) { const tam = der[i + 1]; let v = der.slice(i + 2, i + 2 + tam); i += 2 + tam; while (v.length > 32) v = v.slice(1); saida.set(v, fim - v.length); }
+  return saida;
+}
+
+async function criar() {
+  const id = new Uint8Array(MARCA.length + 16); id.set(MARCA); id.set(bytes(16), MARCA.length);
+  const c = await navigator.credentials.create({ publicKey: {
+    rp: { id: RP, name: 'Teste Face ID' }, user: { id, name: 'TESTE, pode apagar', displayName: 'TESTE, pode apagar' },
+    challenge: bytes(32), pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+    authenticatorSelection: { residentKey: 'required', userVerification: 'required' }, attestation: 'none', timeout: 60000,
+  } });
+  if (!c.response.getPublicKey || !c.response.getAuthenticatorData) throw new Error('este iOS não entrega a chave pública');
+  publica = await crypto.subtle.importKey('spki', c.response.getPublicKey(), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+  const a = new Uint8Array(c.response.getAuthenticatorData());
+  // Mesma extracao que o servidor vai usar no cadastro real.
+  const tam = (a[53] << 8) | a[54], cose = a.slice(55 + tam);
+  if (!(a[32] & 0x04)) throw new Error('criou sem Face ID');
+  if (cose.length !== 77) throw new Error('formato de chave inesperado');
+  return a[32] & 0x08 ? 'passkey sincronizável pelo iCloud' : 'passkey presa a este aparelho';
+}
+
+async function entrar(espera) {
+  const temporaria = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
+  if (espera) await new Promise((ok) => setTimeout(ok, 2000)); // imita a resposta do servidor
+  const desafio = bytes(32);
+  const c = await navigator.credentials.get({ publicKey: { challenge: desafio, rpId: RP, userVerification: 'required', timeout: 60000 } });
+  const r = c.response, cd = new Uint8Array(r.clientDataJSON), ad = new Uint8Array(r.authenticatorData), d = JSON.parse(new TextDecoder().decode(cd));
+  if (d.challenge !== b64u(desafio) || d.type !== 'webauthn.get') throw new Error('desafio não confere');
+  if (d.origin !== 'https://' + RP) throw new Error('endereço não confere');
+  if (!igual(ad.slice(0, 32), await sha(new TextEncoder().encode(RP)))) throw new Error('RP ID não confere');
+  if (!(ad[32] & 0x04)) throw new Error('entrou sem confirmar o Face ID');
+  if (!r.userHandle || !igual(new Uint8Array(r.userHandle).slice(0, MARCA.length), MARCA)) throw new Error('não é a passkey de teste');
+  await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, temporaria.privateKey, desafio);
+  if (!publica) return 'Face ID confirmado; assinatura não conferida, porque a página foi reaberta';
+  const junto = new Uint8Array(ad.length + 32); junto.set(ad); junto.set(await sha(cd), ad.length);
+  if (!await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, publica, derParaFixo(new Uint8Array(r.signature)), junto)) throw new Error('assinatura inválida');
+  return 'Face ID confirmado e assinatura conferida';
+}
+
+const botoes = ['criar', 'direto', 'espera'];
+function ligar(id, nome, fn) {
+  el(id).addEventListener('click', async () => {
+    botoes.forEach((b) => { el(b).disabled = true; }); el('r-' + id).textContent = '';
+    try { const t = await fn(); mostrar('r-' + id, true, 'Funcionou: ' + t + '.'); anotar(`${nome}: OK, ${t}`); }
+    catch (e) { const t = motivo(e); mostrar('r-' + id, false, 'Não funcionou: ' + t + '.'); anotar(`${nome}: FALHOU, ${t} (${e.name})`); }
+    botoes.forEach((b) => { el(b).disabled = false; });
+  });
+}
+ligar('criar', 'Criar', criar); ligar('direto', 'Entrar direto', () => entrar(false)); ligar('espera', 'Entrar com espera', () => entrar(true));
+el('copiar').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(el('resumo').textContent); mostrar('r-copiar', true, 'Copiado.'); } catch { mostrar('r-copiar', false, 'Não copiou. Tire uma foto da tela.'); }
+});
+if (location.hostname !== RP || !window.PublicKeyCredential) {
+  botoes.forEach((b) => { el(b).disabled = true; });
+  el('onde').textContent = location.hostname !== RP ? 'Só para conferência: o Face ID funciona apenas em ' + RP + '.' : 'Este navegador não tem suporte a passkey.';
+} else el('onde').textContent = 'Aberto por: ' + modo;
+</script>
+</body>
+</html>
