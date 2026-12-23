@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rUG4NfJr+rpLDtl6Gpx7qAK+JE+/JOKE1hx9i0S9X+U='; style-src 'sha256-KU9XyMvbBBnR8vSdJ546jw9aMvr8A4u0PVqLN4Ogb8o='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2e3BcQL0yfAhret2Dlbn4WWtEHqXn+i12RKmyAorYWA='; style-src 'sha256-Fx0g5YahcFrsfqtbtYigQitQZGw0O+Wkx3A0tuO+5wA='; connect-src https://financeiro-servidor.vercel.app; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Teste Face ID">
-<title>Teste Face ID</title>
+<meta name="apple-mobile-web-app-title" content="Teste banco">
+<title>Cadastro e teste</title>
 <style>:root{color-scheme:light dark;--f:#f4f5f7;--c:#fff;--t:#15181d;--s:#565d69;--b:#1f5fbf;--bt:#fff;--ok:#17693a;--er:#b3261e;--l:#dcdfe5}
 @media(prefers-color-scheme:dark){:root{--f:#101216;--c:#1a1d23;--t:#eef0f3;--s:#a7aeba;--b:#8ab4f8;--bt:#0d1b33;--ok:#7bd69a;--er:#ff9d94;--l:#2e333c}}
 *{box-sizing:border-box}
@@ -18,39 +18,51 @@ main{max-width:34rem;margin:0 auto;padding:calc(24px + env(safe-area-inset-top))
 h1{font-size:28px;line-height:1.2;margin:0 0 8px}h2{font-size:19px;margin:0 0 4px}p{margin:0 0 12px;color:var(--s)}
 section{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:16px;margin-top:14px}
 section>:last-child{margin-bottom:0}
-button{display:block;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--b);color:var(--bt);font:600 17px/1.2 inherit;font-family:inherit;padding:12px;margin:0 0 8px}
+button{display:block;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--b);color:var(--bt);font-family:inherit;font-size:17px;font-weight:600;line-height:1.2;padding:12px;margin:0 0 8px}
 button.sec{background:transparent;color:var(--b);border:1.5px solid var(--b)}
 button:disabled{opacity:.45}button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
 .res:empty{display:none}.ok{color:var(--ok);font-weight:600}.er{color:var(--er);font-weight:600}
 .faixa{color:var(--t);font-weight:600}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Menlo,monospace;margin:8px 0 12px}
+textarea{display:block;width:100%;height:11.5em;border:1px solid var(--l);border-radius:10px;background:var(--f);color:var(--t);font:14px/1.5 ui-monospace,Menlo,monospace;padding:10px;margin:0 0 10px;resize:none}
+.aviso{color:var(--t);font-weight:600}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-  <h1>Teste do Face ID</h1>
-  <p>Sem servidor e sem dados financeiros. A passkey criada aqui é descartável.</p>
+  <h1>Cadastro e teste do servidor</h1>
+  <p>Só dados fictícios. Esta página não guarda nada.</p>
   <p id="onde" class="faixa"></p>
 
   <section>
-    <h2>1. Criar</h2>
-    <p>Faça uma vez só, no Safari. Na tela inicial, pule para o passo 2.</p>
-    <button id="criar">Criar passkey de teste</button>
+    <h2>1. Criar a passkey definitiva</h2>
+    <p>Uma vez só, no Safari. Se criar outra, a anterior deixa de servir quando você trocar o cadastro.</p>
+    <button id="criar">Criar passkey</button>
     <p id="r-criar" class="res" role="status"></p>
+    <div id="cadastro" hidden>
+      <button id="conferir">Conferir com o Face ID</button>
+      <p id="r-conferir" class="res" role="status"></p>
+    </div>
+    <div id="saida" hidden>
+      <p class="aviso">No Global Config, troque todo o conteúdo por isto. É a parte pública, não é segredo.</p>
+      <textarea id="json" readonly aria-label="Cadastro para o Global Config"></textarea>
+      <button id="copiar-json" class="sec">Copiar cadastro</button>
+      <p id="r-copiar-json" class="res" role="status"></p>
+    </div>
   </section>
 
   <section>
-    <h2>2. Entrar</h2>
-    <p>O Face ID deve aparecer uma única vez em cada botão.</p>
-    <button id="direto">Entrar direto</button>
-    <p id="r-direto" class="res" role="status"></p>
-    <button id="espera">Entrar com espera de 2 segundos</button>
-    <p id="r-espera" class="res" role="status"></p>
-  </section>
-
-  <section>
-    <h2>3. Repetir pela tela inicial</h2>
-    <p>No Safari, toque em Compartilhar e em Adicionar à Tela de Início. Abra pelo ícone e faça só o passo 2.</p>
+    <h2>2. Testar o servidor</h2>
+    <p id="servidor"></p>
+    <button id="sem">Tentar sem entrar</button>
+    <p id="r-sem" class="res" role="status"></p>
+    <button id="entrar">Entrar com o Face ID</button>
+    <p id="r-entrar" class="res" role="status"></p>
+    <button id="importar">Buscar dados fictícios</button>
+    <p id="r-importar" class="res" role="status"></p>
+    <button id="sair" class="sec">Sair</button>
+    <p id="r-sair" class="res" role="status"></p>
   </section>
 
   <section>
@@ -59,92 +71,159 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Menlo
     <button id="copiar" class="sec">Copiar resultado</button>
     <p id="r-copiar" class="res" role="status"></p>
   </section>
-
-  <section>
-    <h2>Depois do teste</h2>
-    <p>No app Senhas do iPhone, procure por “TESTE, pode apagar” e apague essa passkey. Apague também o ícone da tela inicial.</p>
-  </section>
 </main>
-<script>'use strict';
-const RP = 'humbreom.github.io';
-const el = (id) => document.getElementById(id);
-const bytes = (n) => crypto.getRandomValues(new Uint8Array(n));
+<script type="module">// Roda dentro do app. Sessao e chave temporaria ficam so nesta memoria:
+// nada vai para localStorage, cookie ou IndexedDB. Fechou o app, acabou.
 const b64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const sha = async (d) => new Uint8Array(await crypto.subtle.digest('SHA-256', d));
-const igual = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+const deB64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const hash = async (t) => b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
+
+function criarClienteBanco(servidor) {
+  let sessao = null, chaves = null, expiraEm = 0, ajuste = 0; // ajuste: diferenca entre o relogio do aparelho e o do servidor
+
+  async function pedir(caminho, opcoes) {
+    const r = await fetch(servidor + caminho, { ...opcoes, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', redirect: 'error', signal: AbortSignal.timeout(30000) });
+    const j = await r.json();
+    if (!r.ok) { if (r.status === 401) sair(); throw Object.assign(new Error(j.erro), { codigo: j.erro, status: r.status }); }
+    return j;
+  }
+  const enviar = (caminho, corpo) => pedir(caminho, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) });
+
+  async function entrar() {
+    const novas = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
+    const { x, y } = await crypto.subtle.exportKey('jwk', novas.publicKey);
+    const d = await enviar('/api/desafio', { chave: { kty: 'EC', crv: 'P-256', x, y } });
+    const c = await navigator.credentials.get({ publicKey: { challenge: deB64u(d.desafio), rpId: d.rpId, userVerification: 'required', timeout: 60000 } });
+    const r = await enviar('/api/entrar', {
+      bilhete: d.bilhete,
+      resposta: {
+        id: c.id, rawId: b64u(c.rawId), type: c.type, clientExtensionResults: {},
+        response: {
+          clientDataJSON: b64u(c.response.clientDataJSON), authenticatorData: b64u(c.response.authenticatorData),
+          signature: b64u(c.response.signature), ...(c.response.userHandle ? { userHandle: b64u(c.response.userHandle) } : {}),
+        },
+      },
+    });
+    chaves = novas; sessao = r.sessao; expiraEm = r.expiraEm; ajuste = r.expiraEm - 600000 - Date.now();
+    return { expiraEm };
+  }
+
+  async function ler(caminho) {
+    if (!sessao || Date.now() + ajuste >= expiraEm) { sair(); throw Object.assign(new Error('entrar'), { codigo: 'entrar' }); }
+    const corpo = b64u(new TextEncoder().encode(JSON.stringify({ m: 'GET', c: caminho, s: await hash(sessao), t: Math.round(Date.now() + ajuste), j: b64u(crypto.getRandomValues(new Uint8Array(18))) })));
+    const assinatura = b64u(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, chaves.privateKey, new TextEncoder().encode(corpo)));
+    return pedir(caminho, { headers: { authorization: `Sessao ${sessao}`, 'x-prova': `${corpo}.${assinatura}` } });
+  }
+
+  function sair() { sessao = null; chaves = null; expiraEm = 0; }
+
+  return { entrar, sair, estado: () => ler('/api/estado'), importacao: () => ler('/api/importacao') };
+}
+
+// Cadastro: cria a passkey no aparelho e devolve so a parte PUBLICA, que o dono cola no Global Config.
+async function cadastrarPasskey({ rpId, nome }) {
+  const c = await navigator.credentials.create({ publicKey: {
+    rp: { id: rpId, name: 'Controle Financeiro' },
+    user: { id: crypto.getRandomValues(new Uint8Array(16)), name: nome, displayName: nome },
+    challenge: crypto.getRandomValues(new Uint8Array(32)),
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+    authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
+    attestation: 'none', timeout: 60000,
+  } });
+  const a = new Uint8Array(c.response.getAuthenticatorData());
+  if (!(a[32] & 0x04) || !(a[32] & 0x40) || (a[32] & 0x80)) throw new Error('passkey_inesperada');
+  const tam = (a[53] << 8) | a[54];
+  return { id: c.id, chavePublica: b64u(a.slice(55 + tam)) };
+}
+// ---- pagina (o cliente acima e o mesmo que o app vai usar) ----
+const RP = 'humbreom.github.io';
+const SERVIDOR = 'https://financeiro-servidor.vercel.app';
+const el = (id) => document.getElementById(id);
 const icone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const modo = icone ? 'tela inicial' : 'navegador';
-const MARCA = new TextEncoder().encode('teste-descartavel-');
-let publica = null; // so na memoria desta pagina
+const banco = criarClienteBanco(SERVIDOR);
+let cadastro = null;
 const linhas = [];
 
-function mostrar(id, ok, texto) { const r = el(id); r.className = 'res ' + (ok ? 'ok' : 'er'); r.textContent = texto; }
+function mostrar(id, ok, texto) { const r = el('r-' + id); r.className = 'res ' + (ok ? 'ok' : 'er'); r.textContent = texto; }
 function anotar(texto) {
   linhas.push(texto);
   const v = (navigator.userAgent.match(/Version\/([\d.]+)/) || [])[1];
-  el('resumo').textContent = [`Aberto por: ${modo}`, `Safari: ${v || 'não informado'}`, ...linhas].join('\n');
+  el('resumo').textContent = [`Aberto por: ${icone ? 'tela inicial' : 'navegador'}`, `Safari: ${v || 'não informado'}`, ...linhas].join('\n');
 }
-const motivo = (e) => ({ NotAllowedError: 'cancelado, sem passkey neste aparelho ou bloqueado pelo iPhone', SecurityError: 'endereço não autorizado', InvalidStateError: 'já existe passkey neste aparelho', NotSupportedError: 'não suportado' }[e.name] || e.message);
+const FRASES = {
+  nao_autorizado: 'o servidor recusou o acesso', indisponivel: 'servidor fechado: bloqueado ou com configuração incompleta',
+  muitas_tentativas: 'muitas tentativas, espere 10 minutos', entrar: 'sem sessão, entre primeiro',
+  banco_indisponivel: 'o banco fictício não respondeu', verificar_chave_do_banco: 'falta a chave do banco', renovar_autorizacao: 'autorização do banco vencida',
+};
+function motivo(e) {
+  if (e.codigo) return (FRASES[e.codigo] || 'resposta inesperada') + (e.status ? ` (${e.status})` : '');
+  if (e.name === 'NotAllowedError') return 'cancelado ou sem passkey neste aparelho';
+  if (e.name === 'SecurityError') return 'endereço não autorizado';
+  if (e.name === 'TypeError' || e.name === 'TimeoutError' || e.name === 'SyntaxError') return 'o servidor não respondeu a esta página';
+  return e.message;
+}
 
-// A assinatura vem em DER; o navegador confere em formato fixo de 64 bytes.
 function derParaFixo(der) {
-  let i = der[1] & 0x80 ? 2 + (der[1] & 0x7f) : 2; const saida = new Uint8Array(64);
-  for (const fim of [32, 64]) { const tam = der[i + 1]; let v = der.slice(i + 2, i + 2 + tam); i += 2 + tam; while (v.length > 32) v = v.slice(1); saida.set(v, fim - v.length); }
-  return saida;
+  let i = der[1] & 0x80 ? 2 + (der[1] & 0x7f) : 2; const s = new Uint8Array(64);
+  for (const fim of [32, 64]) { const t = der[i + 1]; let v = der.slice(i + 2, i + 2 + t); i += 2 + t; while (v.length > 32) v = v.slice(1); s.set(v, fim - v.length); }
+  return s;
 }
-
-async function criar() {
-  const id = new Uint8Array(MARCA.length + 16); id.set(MARCA); id.set(bytes(16), MARCA.length);
-  const c = await navigator.credentials.create({ publicKey: {
-    rp: { id: RP, name: 'Teste Face ID' }, user: { id, name: 'TESTE, pode apagar', displayName: 'TESTE, pode apagar' },
-    challenge: bytes(32), pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
-    authenticatorSelection: { residentKey: 'required', userVerification: 'required' }, attestation: 'none', timeout: 60000,
-  } });
-  if (!c.response.getPublicKey || !c.response.getAuthenticatorData) throw new Error('este iOS não entrega a chave pública');
-  publica = await crypto.subtle.importKey('spki', c.response.getPublicKey(), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
-  const a = new Uint8Array(c.response.getAuthenticatorData());
-  // Mesma extracao que o servidor vai usar no cadastro real.
-  const tam = (a[53] << 8) | a[54], cose = a.slice(55 + tam);
-  if (!(a[32] & 0x04)) throw new Error('criou sem Face ID');
+// Prova que a chave publica que sera colada no Global Config e mesmo a desta passkey.
+async function conferir() {
+  const cose = deB64u(cadastro.chavePublica);
   if (cose.length !== 77) throw new Error('formato de chave inesperado');
-  return a[32] & 0x08 ? 'passkey sincronizável pelo iCloud' : 'passkey presa a este aparelho';
+  const chave = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: b64u(cose.slice(10, 42)), y: b64u(cose.slice(45, 77)) }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+  const c = await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rpId: RP, userVerification: 'required', timeout: 60000, allowCredentials: [{ type: 'public-key', id: deB64u(cadastro.id) }] } });
+  const ad = new Uint8Array(c.response.authenticatorData), h = new Uint8Array(await crypto.subtle.digest('SHA-256', c.response.clientDataJSON));
+  const junto = new Uint8Array(ad.length + 32); junto.set(ad); junto.set(h, ad.length);
+  if (c.id !== cadastro.id || !(ad[32] & 0x04) || !await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, chave, derParaFixo(new Uint8Array(c.response.signature)), junto)) throw new Error('a chave não confere, não use este cadastro');
+  // Nasce bloqueado. A data da chave do banco e provisoria enquanto nao houver Pluggy.
+  el('json').value = JSON.stringify({ financeiro: { versaoSessao: 1, bloqueado: true, credencial: cadastro, chaveBancoExpiraEm: '2027-06-20' } }, null, 1);
+  el('saida').hidden = false;
+  return 'cadastro conferido';
 }
 
-async function entrar(espera) {
-  const temporaria = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
-  if (espera) await new Promise((ok) => setTimeout(ok, 2000)); // imita a resposta do servidor
-  const desafio = bytes(32);
-  const c = await navigator.credentials.get({ publicKey: { challenge: desafio, rpId: RP, userVerification: 'required', timeout: 60000 } });
-  const r = c.response, cd = new Uint8Array(r.clientDataJSON), ad = new Uint8Array(r.authenticatorData), d = JSON.parse(new TextDecoder().decode(cd));
-  if (d.challenge !== b64u(desafio) || d.type !== 'webauthn.get') throw new Error('desafio não confere');
-  if (d.origin !== 'https://' + RP) throw new Error('endereço não confere');
-  if (!igual(ad.slice(0, 32), await sha(new TextEncoder().encode(RP)))) throw new Error('RP ID não confere');
-  if (!(ad[32] & 0x04)) throw new Error('entrou sem confirmar o Face ID');
-  if (!r.userHandle || !igual(new Uint8Array(r.userHandle).slice(0, MARCA.length), MARCA)) throw new Error('não é a passkey de teste');
-  await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, temporaria.privateKey, desafio);
-  if (!publica) return 'Face ID confirmado; assinatura não conferida, porque a página foi reaberta';
-  const junto = new Uint8Array(ad.length + 32); junto.set(ad); junto.set(await sha(cd), ad.length);
-  if (!await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, publica, derParaFixo(new Uint8Array(r.signature)), junto)) throw new Error('assinatura inválida');
-  return 'Face ID confirmado e assinatura conferida';
+const reais = (c) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+async function importar() {
+  const r = await banco.importacao();
+  if (r.ficticio !== true) { banco.sair(); throw new Error('o servidor não está em modo fictício; nada foi mostrado'); }
+  const gastos = r.itens.filter((i) => i.origem === 'cartao' && i.sentido === 'saida').reduce((s, i) => s + i.centavos, 0);
+  return `${r.itens.length} itens fictícios, ${reais(gastos)} em compras no cartão`;
+}
+async function sem() {
+  const r = await fetch(SERVIDOR + '/api/importacao', { credentials: 'omit', cache: 'no-store' });
+  if (r.status !== 401 && r.status !== 503) throw new Error(`resposta inesperada (${r.status})`);
+  return `servidor recusou, como deve (${r.status})`;
 }
 
-const botoes = ['criar', 'direto', 'espera'];
-function ligar(id, nome, fn) {
+const deServidor = ['sem', 'entrar', 'importar', 'sair'];
+const acoes = {
+  criar: ['Criar', async () => { cadastro = null; el('saida').hidden = true; el('cadastro').hidden = true; cadastro = await cadastrarPasskey({ rpId: RP, nome: 'Controle Financeiro' }); el('cadastro').hidden = false; return 'passkey criada, agora confira'; }],
+  conferir: ['Conferir', conferir],
+  sem: ['Sem entrar', sem],
+  entrar: ['Entrar', async () => { await banco.entrar(); return 'sessão de 10 minutos aberta'; }],
+  importar: ['Buscar', importar],
+  sair: ['Sair', async () => { banco.sair(); return 'sessão apagada desta página'; }],
+};
+const travar = (sim) => Object.keys(acoes).forEach((k) => { el(k).disabled = sim || (deServidor.includes(k) && !SERVIDOR); });
+for (const [id, [nome, fn]] of Object.entries(acoes)) {
   el(id).addEventListener('click', async () => {
-    botoes.forEach((b) => { el(b).disabled = true; }); el('r-' + id).textContent = '';
-    try { const t = await fn(); mostrar('r-' + id, true, 'Funcionou: ' + t + '.'); anotar(`${nome}: OK, ${t}`); }
-    catch (e) { const t = motivo(e); mostrar('r-' + id, false, 'Não funcionou: ' + t + '.'); anotar(`${nome}: FALHOU, ${t} (${e.name})`); }
-    botoes.forEach((b) => { el(b).disabled = false; });
+    travar(true); el('r-' + id).textContent = '';
+    try { const t = await fn(); mostrar(id, true, `Funcionou: ${t}.`); anotar(`${nome}: OK, ${t}`); }
+    catch (e) { const t = motivo(e); mostrar(id, false, `Não funcionou: ${t}.`); anotar(`${nome}: FALHOU, ${t}`); }
+    travar(false);
   });
 }
-ligar('criar', 'Criar', criar); ligar('direto', 'Entrar direto', () => entrar(false)); ligar('espera', 'Entrar com espera', () => entrar(true));
-el('copiar').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(el('resumo').textContent); mostrar('r-copiar', true, 'Copiado.'); } catch { mostrar('r-copiar', false, 'Não copiou. Tire uma foto da tela.'); }
+const copiar = (id, ler) => el(id).addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(ler()); mostrar(id, true, 'Copiado.'); } catch { mostrar(id, false, 'Não copiou. Selecione o texto e copie à mão.'); }
 });
-if (location.hostname !== RP || !window.PublicKeyCredential) {
-  botoes.forEach((b) => { el(b).disabled = true; });
-  el('onde').textContent = location.hostname !== RP ? 'Só para conferência: o Face ID funciona apenas em ' + RP + '.' : 'Este navegador não tem suporte a passkey.';
-} else el('onde').textContent = 'Aberto por: ' + modo;
+copiar('copiar', () => el('resumo').textContent); copiar('copiar-json', () => el('json').value);
+
+el('servidor').textContent = SERVIDOR ? `Servidor: ${new URL(SERVIDOR).host}` : 'O endereço do servidor ainda não foi definido. Estes botões ligam depois.';
+travar(false);
+if (location.hostname !== RP || window.top !== window || !window.PublicKeyCredential) {
+  travar(true); el('onde').textContent = location.hostname !== RP ? `Só para conferência: funciona apenas em ${RP}.` : 'Este navegador não permite usar a passkey aqui.';
+} else el('onde').textContent = `Aberto por: ${icone ? 'tela inicial' : 'navegador'}`;
 </script>
 </body>
 </html>
